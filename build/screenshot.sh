@@ -17,7 +17,7 @@ tmux="tmux -L signal-headless-screenshot -f /dev/null"
 trap '$tmux kill-server 2>/dev/null; "$bin" --stop --fake --data "$tmp/data" --socket "$tmp/s.sock" >/dev/null 2>&1; rm -rf "$tmp"' EXIT
 # Explicit --data and --socket: never the real daemon's.
 $tmux new-session -d -s shot -x 110 -y 43 \
-  "env SIGNAL_HEADLESS_DEMO=1 COLORTERM=truecolor TERM=xterm-256color $bin --shell --fake --data $tmp/data --socket $tmp/s.sock"
+  "env SIGNAL_HEADLESS_DEMO=1 SIGNAL_HEADLESS_THEME=default COLORTERM=truecolor TERM=xterm-256color $bin --shell --fake --data $tmp/data --socket $tmp/s.sock"
 $tmux set -g default-terminal xterm-256color >/dev/null
 $tmux set -ga terminal-overrides ',*:RGB' >/dev/null
 sleep 12 # connect, load, and let the new-message notice clear

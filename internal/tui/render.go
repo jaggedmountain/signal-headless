@@ -6,6 +6,7 @@ package tui
 import (
 	"fmt"
 	"hash/fnv"
+	"image/color"
 	"net/url"
 	"path/filepath"
 	"strings"
@@ -19,30 +20,35 @@ import (
 )
 
 var (
-	colAccent = lipgloss.Color("#e67e22") // brand orange; downsampled on 256/16-colour terminals
-	colDim    = lipgloss.Color("8")
-	colErr    = lipgloss.Color("9")
-	colOK     = lipgloss.Color("10")
-	colWarn   = lipgloss.Color("11")
+	stBold   = lipgloss.NewStyle().Bold(true)
+	stSel    = lipgloss.NewStyle().Reverse(true)
+	stUnread = lipgloss.NewStyle().Bold(true)
 
-	stDim      = lipgloss.NewStyle().Foreground(colDim)
-	stBold     = lipgloss.NewStyle().Bold(true)
-	stSel      = lipgloss.NewStyle().Reverse(true)
-	stHeader   = lipgloss.NewStyle().Bold(true).Foreground(colAccent)
-	stErr      = lipgloss.NewStyle().Foreground(colErr)
-	stSelMark  = lipgloss.NewStyle().Foreground(colAccent).Bold(true)
-	stUnread   = lipgloss.NewStyle().Bold(true)
-	stSep      = lipgloss.NewStyle().Foreground(colDim)
-	stQuote    = lipgloss.NewStyle().Foreground(colDim).Italic(true)
-	stReaction = lipgloss.NewStyle().Foreground(colDim)
-
-	namePalette = []string{"1", "2", "3", "4", "5", "6", "9", "10", "11", "12", "13", "14"}
+	// Set by applyTheme.
+	colAccent, colDim, colErr, colOK, colWarn                     color.Color
+	stDim, stHeader, stErr, stSelMark, stSep, stQuote, stReaction lipgloss.Style
+	namePalette                                                   []color.Color
 )
+
+func init() { applyTheme(defaultTheme) }
+
+// applyTheme sets the colours everything is drawn with (one UI per process).
+func applyTheme(t Theme) {
+	colAccent, colDim, colErr, colOK, colWarn = t.Accent, t.Dim, t.Err, t.OK, t.Warn
+	namePalette = t.Names
+	stDim = lipgloss.NewStyle().Foreground(colDim)
+	stHeader = lipgloss.NewStyle().Bold(true).Foreground(colAccent)
+	stErr = lipgloss.NewStyle().Foreground(colErr)
+	stSelMark = lipgloss.NewStyle().Foreground(colAccent).Bold(true)
+	stSep = lipgloss.NewStyle().Foreground(colDim)
+	stQuote = lipgloss.NewStyle().Foreground(colDim).Italic(true)
+	stReaction = lipgloss.NewStyle().Foreground(colDim)
+}
 
 func nameStyle(id string) lipgloss.Style {
 	h := fnv.New32a()
 	h.Write([]byte(id))
-	return lipgloss.NewStyle().Bold(true).Foreground(lipgloss.Color(namePalette[h.Sum32()%uint32(len(namePalette))]))
+	return lipgloss.NewStyle().Bold(true).Foreground(namePalette[h.Sum32()%uint32(len(namePalette))])
 }
 
 func truncate(s string, n int) string {
@@ -561,35 +567,6 @@ func (m *Model) renderStatus(w int) string {
 	mid := "  " + msg
 	pad := w - ansi.StringWidth(left) - ansi.StringWidth(mid) - ansi.StringWidth(right)
 	return left + mid + strings.Repeat(" ", max(1, pad)) + right
-}
-
-var helpText = `signal-headless — keys
-
- Threads                          Messages
-   J / K, ctrl+n / ctrl+p  next / previous thread   j / k        select message
-   n, tab                  next unread thread       g / G        oldest / newest
-   C, m                    new conversation (to:)   ctrl+u/d     page up / down
-   :archive / :archived    hide / show archived     /            search (enter again: next)
-
- Writing                                           Acting on the selected message
-   enter, i, c   compose in this thread            r     reply (quote)
-   enter         send                              e, +  react (1-6 quick picks)
-   alt+enter     newline (also ctrl+j)             D     delete for everyone (own)
-   ctrl+e        edit draft in $EDITOR             o     open attachments
-   ctrl+t, a     attach a file (tab completes)     R     retry failed download
-   A             clear attachments                 y     copy text
-   x / u         clear draft / restore it          esc   back to newest
-   ctrl+x        drop the link preview
-   esc           leave compose (draft is kept)
-
- Commands (:)   to NAME · attach PATH · detach · clear · archive · unarchive · archived
-                read · search TEXT · react EMOJI · retry · open · help · quit
-
- q quit (confirm with q or enter; ctrl+c quits at once) · ? close this help`
-
-func (m *Model) renderHelp() string {
-	box := lipgloss.NewStyle().Border(lipgloss.RoundedBorder()).BorderForeground(colAccent).Padding(0, 1).Render(helpText)
-	return lipgloss.Place(m.width, m.height, lipgloss.Center, lipgloss.Center, box)
 }
 
 // previewLabel is "Title — host" for a link preview line.

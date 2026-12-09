@@ -57,6 +57,9 @@ type Options struct {
 	// LinkPreviews: "account" (follow the Signal account's setting), "on",
 	// "off" — previews for links in messages sent from the shell.
 	LinkPreviews string
+	// Theme: SIGNAL_HEADLESS_THEME — auto (default), default, terminal,
+	// omarchy, or a colors.toml path; see themeSource.
+	Theme string
 }
 
 // draftPreview is the link preview offered for the current draft.
@@ -121,6 +124,11 @@ type Model struct {
 	lastSend rpc.SendParams                  // the most recent send request (tests)
 	cleared  map[model.ThreadID]clearedDraft // what x cleared, for u
 	inputRow int                             // row of the compose/prompt input within the bottom area
+
+	helpScroll int // first help line shown, when the help doesn't fit
+
+	theme    Theme
+	themeSrc *themeSource
 }
 
 type typingInfo struct {
@@ -129,6 +137,10 @@ type typingInfo struct {
 }
 
 func New(cli *rpc.Client, opts Options) *Model {
+	src := &themeSource{spec: opts.Theme}
+	theme, themeErr := src.load()
+	applyTheme(theme)
+
 	ta := textarea.New()
 	ta.Placeholder = "message…  (enter send · alt+enter newline · ctrl+e $EDITOR · ctrl+t attach · esc done)"
 	ta.ShowLineNumbers = false
@@ -147,13 +159,44 @@ func New(cli *rpc.Client, opts Options) *Model {
 	pi.SetVirtualCursor(false)
 	pi.SetStyles(promptStyles())
 
-	return &Model{
-		cli: cli, opts: opts,
+	m := &Model{
+		cli: cli, opts: opts, theme: theme, themeSrc: src,
 		msgs: map[model.ThreadID][]*model.Message{}, loaded: map[model.ThreadID]bool{}, exhausted: map[model.ThreadID]bool{},
 		drafts: map[model.ThreadID]string{}, replyTo: map[model.ThreadID]*model.Message{}, attach: map[model.ThreadID][]string{},
 		dismissed: map[model.ThreadID]string{}, cleared: map[model.ThreadID]clearedDraft{},
 		typing:  map[model.ThreadID]map[string]typingInfo{},
 		compose: ta, prompt: pi, sel: -1,
+	}
+	if themeErr != nil {
+		m.errText = themeErr.Error()
+	}
+	return m
+}
+
+// reloadTheme loads the theme again (from spec, if given) and redraws with
+// it. On failure the current theme stays.
+func (m *Model) reloadTheme(spec *string) error {
+	src := m.themeSrc
+	if spec != nil {
+		src = &themeSource{spec: *spec}
+	}
+	t, err := src.load()
+	if err != nil {
+		return err
+	}
+	m.themeSrc, m.theme = src, t
+	applyTheme(t)
+	m.compose.SetStyles(composeStyles())
+	m.prompt.SetStyles(promptStyles())
+	return nil
+}
+
+// followTheme picks up a theme switch (Omarchy's, or an edited theme file).
+func (m *Model) followTheme() {
+	if m.themeSrc.changed() {
+		if err := m.reloadTheme(nil); err != nil {
+			m.errText = err.Error()
+		}
 	}
 }
 
@@ -381,6 +424,7 @@ func (m *Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 
 	case tea.FocusMsg:
 		m.blurred = false
+		m.followTheme()
 		if t := m.thread(m.cur); t != nil && t.Unread > 0 {
 			return m, m.markReadCmd(m.cur)
 		}
@@ -459,6 +503,7 @@ func (m *Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 
 	case tickMsg:
 		m.expireTyping()
+		m.followTheme()
 		var cmds []tea.Cmd
 		// Stop announcing typing after a pause.
 		if !m.typedAt.IsZero() && time.Since(m.typedAt) > 5*time.Second {
@@ -688,7 +733,7 @@ func (m *Model) handleKey(k tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 	}
 	switch m.mode {
 	case modeHelp:
-		m.mode = modeNormal
+		m.handleHelpKey(s)
 		return m, nil
 	case modePrompt:
 		return m.handlePromptKey(k)
@@ -1122,7 +1167,7 @@ type retryHitMsg struct{}
 
 var commandHelp = []string{
 	"to NAME", "attach PATH", "detach", "clear", "archive", "unarchive", "archived", "read", "search TEXT", "react EMOJI",
-	"retry", "open", "help", "quit",
+	"retry", "open", "theme NAME", "help", "quit",
 }
 
 func (m *Model) runCommand(line string) tea.Cmd {
@@ -1166,6 +1211,16 @@ func (m *Model) runCommand(line string) tea.Cmd {
 		}
 	case "open":
 		return m.openAttachments()
+	case "theme":
+		var spec *string
+		if arg != "" {
+			spec = &arg
+		}
+		if err := m.reloadTheme(spec); err != nil {
+			m.errText = err.Error()
+			return nil
+		}
+		m.setFlash("theme: " + m.theme.Name)
 	case "help", "h":
 		m.mode = modeHelp
 	default:

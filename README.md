@@ -126,7 +126,7 @@ attachments are kept per conversation, so switching mid-sentence is free.
 | `o` | open the selected message's attachments |
 | `y` | copy the message text (OSC 52 clipboard) |
 | `/` | search this conversation; `/` `enter` again for the next match |
-| `:` | commands: `to`, `attach`, `detach`, `clear`, `archive`, `unarchive`, `archived`, `read`, `search`, `react`, `retry`, `open`, `help`, `quit` |
+| `:` | commands: `to`, `attach`, `detach`, `clear`, `archive`, `unarchive`, `archived`, `read`, `search`, `react`, `retry`, `open`, `theme`, `help`, `quit` |
 | `?` | help |
 | `q` | quit (confirm with `q` or `enter`; `ctrl+c` quits at once) |
 
@@ -135,6 +135,29 @@ typed, the preview that will be sent shows above the compose line. Opening a
 conversation marks it read (sending read receipts if the account has them
 on). The terminal bell rings for messages in other conversations
 (`SIGNAL_HEADLESS_BELL=0` turns it off).
+
+**Themes.** On [Omarchy](https://omarchy.org) the terminal UI takes its
+colours from the current Omarchy theme and follows `omarchy theme set` live.
+Elsewhere it uses the terminal's colours with an orange accent.
+`SIGNAL_HEADLESS_THEME` picks something else:
+
+| `SIGNAL_HEADLESS_THEME` | |
+|---|---|
+| `auto` (default) | the Omarchy theme when there is one, else `default` |
+| `default` | orange accent, the terminal's colours otherwise |
+| `terminal` | the terminal's colours only (follows any terminal theme) |
+| `omarchy` | the current Omarchy theme |
+| a path | a theme file in Omarchy's `colors.toml` format, or a directory holding one; edits apply live |
+
+A theme file uses Omarchy's palette names (`accent`, `muted`, `red`,
+`green`, `yellow`, `blue`, `magenta`, `cyan`, `bright_*`, or `color0`–`color15`)
+and may set the roles directly: `dim`, `error`, `success`, `warning`. Values
+are `"#rrggbb"` or a terminal colour number; anything left out keeps the
+default. In an Omarchy theme directory, a `signal-headless.toml` overrides
+the theme's `colors.toml`: to change the mapping for every theme, add a
+template — for example `~/.config/omarchy/themed/signal-headless.toml.tpl`
+holding `accent = "{{ magenta }}"`. `:theme` shows the theme in use;
+`:theme NAME` switches for the session.
 
 ## VS Code
 
@@ -221,6 +244,7 @@ Windows `%LOCALAPPDATA%\signal-headless`):
 | | `SIGNAL_HEADLESS_CONFIRM=+NUMBER` | `--unlink`: confirm with the account number without a terminal (scripts, the VS Code extension) |
 | | `SIGNAL_HEADLESS_BELL=0` | terminal UI: no bell for other conversations |
 | | `SIGNAL_HEADLESS_LINK_PREVIEWS=on\|off` | terminal UI: override the account's link-preview setting |
+| | `SIGNAL_HEADLESS_THEME=auto\|default\|terminal\|omarchy\|PATH` | terminal UI: colours (see Themes) |
 
 ## Troubleshooting
 
