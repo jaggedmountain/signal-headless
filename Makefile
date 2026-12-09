@@ -33,6 +33,13 @@ CGO_LDFLAGS += -lc++ -framework Security -framework CoreFoundation -framework Sy
 STDCXX_STUB := $(dir $(LIBSIGNAL_LIB))libstdc++.a
 endif
 
+# Linux: a position-independent executable with full RELRO, as distributions
+# expect (Arch's namcap checks both). libsignal_ffi.a is already PIC.
+ifeq ($(shell uname -s),Linux)
+GO_BUILDMODE := -buildmode=pie
+GO_EXTLDFLAGS := -extldflags '-Wl,-z,relro,-z,now'
+endif
+
 # Windows, built with MSYS2 MINGW64 gcc and Rust's x86_64-pc-windows-gnu
 # target (see docs/portability.md): the system libraries Rust's std, tokio
 # and BoringSSL use; -ldl comes from the mingw-w64 dlfcn package.
@@ -53,7 +60,7 @@ all: build
 build: $(BIN)
 
 $(BIN): $(LIBSIGNAL_LIB) $(STDCXX_STUB) $(GO_SRC)
-	go build -trimpath -ldflags '-s -w -X main.version=$(VERSION)' -o $@ .
+	go build -trimpath $(GO_BUILDMODE) -ldflags "-s -w -X main.version=$(VERSION) $(GO_EXTLDFLAGS)" -o $@ .
 
 libsignal: $(LIBSIGNAL_LIB)
 

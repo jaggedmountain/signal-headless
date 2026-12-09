@@ -35,8 +35,8 @@ docker run --rm \
     cd /src/third_party/libsignal
     RUSTFLAGS="-Ctarget-feature=-crt-static" cargo build -p libsignal-ffi --profile=release
     cd /src
-    CGO_ENABLED=1 CGO_LDFLAGS=-L/target/release go build -buildvcs=false -trimpath \
-      -ldflags "-s -w -X main.version=$VERSION" -o /out/linux-x64/signal-headless .
+    CGO_ENABLED=1 CGO_LDFLAGS=-L/target/release go build -buildvcs=false -trimpath -buildmode=pie \
+      -ldflags "-s -w -X main.version=$VERSION -extldflags '-Wl,-z,relro,-z,now'" -o /out/linux-x64/signal-headless .
   '
 objdump -T dist/linux-x64/signal-headless | grep -oE "GLIBC_[0-9.]+" | sort -Vu | tail -1 | sed 's/^/requires /'
 ls -la dist/linux-x64/signal-headless
