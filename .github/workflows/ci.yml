@@ -46,7 +46,7 @@ jobs:
         run: test -z "$(git ls-files -z '*.go' | xargs -0 gofmt -l)"
 
   macos:
-    runs-on: macos-14
+    runs-on: macos-15
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-go@v5
