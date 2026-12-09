@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=signal-headless
+GenericName=Signal in the terminal
+Comment=Chat on Signal from the terminal, as a linked device that keeps receiving
+Exec=signal-headless
+Icon=signal-headless
+Terminal=true
+Categories=Network;Chat;InstantMessaging;ConsoleOnly;
+Keywords=Signal;chat;messenger;message;

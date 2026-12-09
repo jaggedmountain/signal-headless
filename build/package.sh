@@ -6,7 +6,8 @@
 #
 #   build/package.sh BINARY PLATFORM OUTDIR    e.g. dist/linux-x64/signal-headless linux-x64 dist/release
 #
-# → OUTDIR/signal-headless-PLATFORM.tar.gz  (signal-headless/{signal-headless,LICENSE,README.md,signal-headless.service})
+# → OUTDIR/signal-headless-PLATFORM.tar.gz  (signal-headless/{signal-headless,LICENSE,README.md,signal-headless.service,
+#                                             signal-headless.desktop,signal-headless.png,signal-headless.svg})
 #   OUTDIR/install.sh, OUTDIR/install.ps1
 #   OUTDIR/SHA256SUMS                       (every asset in OUTDIR)
 set -eu
@@ -21,7 +22,10 @@ stage=$(mktemp -d)
 trap 'rm -rf "$stage"' EXIT
 mkdir "$stage/signal-headless"
 install -m755 "$BIN" "$stage/signal-headless/$(basename "$BIN")"  # signal-headless or signal-headless.exe
-install -m644 LICENSE README.md signal-headless.service "$stage/signal-headless/"
+install -m644 LICENSE README.md signal-headless.service signal-headless.desktop "$stage/signal-headless/"
+# The launcher's icon, for packages (hicolor 256x256 and scalable).
+install -m644 docs/icon.png "$stage/signal-headless/signal-headless.png"
+install -m644 docs/icon.svg "$stage/signal-headless/signal-headless.svg"
 # Reproducible-ish: fixed owner and order, times from the last commit.
 mtime=$(git log -1 --format=%ct 2>/dev/null || date +%s)
 "$TAR" -C "$stage" --sort=name --owner=0 --group=0 --numeric-owner --mtime="@$mtime" -cf - signal-headless | gzip -9n >"$OUT/signal-headless-$PLATFORM.tar.gz"
