@@ -19,6 +19,12 @@ func sameColor(t *testing.T, what string, got, want any) {
 	}
 }
 
+// setHome points os.UserHomeDir at dir (HOME; USERPROFILE on Windows).
+func setHome(t *testing.T, dir string) {
+	t.Setenv("HOME", dir)
+	t.Setenv("USERPROFILE", dir)
+}
+
 func TestParsePalette(t *testing.T) {
 	p := parsePalette([]byte(`# a comment
 mode = "dark"
@@ -75,7 +81,7 @@ func TestThemeFromPalette(t *testing.T) {
 
 func TestThemeSource(t *testing.T) {
 	home := t.TempDir()
-	t.Setenv("HOME", home)
+	setHome(t, home)
 
 	// Without Omarchy: auto is the default theme, omarchy is an error.
 	th, err := (&themeSource{}).load()
@@ -151,7 +157,7 @@ func TestThemeSource(t *testing.T) {
 }
 
 func TestThemeCommand(t *testing.T) {
-	t.Setenv("HOME", t.TempDir())
+	setHome(t, t.TempDir())
 	m := testModel()
 	if m.theme.Name != "default" {
 		t.Fatalf("start: %s", m.theme.Name)
