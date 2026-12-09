@@ -5,7 +5,7 @@
 # submodule commit of the go.mau.fi/mautrix-signal version in go.mod.
 
 LIBSIGNAL_REPO := https://github.com/signalapp/libsignal.git
-LIBSIGNAL_REV  := 8fc2113bda042fc972a166a24b974b0d34155c6c
+LIBSIGNAL_REV  := 904c8dc8216073b078a5f2f5090e3da8382e6a92
 LIBSIGNAL_DIR  := third_party/libsignal
 LIBSIGNAL_LIB  := $(LIBSIGNAL_DIR)/target/release/libsignal_ffi.a
 

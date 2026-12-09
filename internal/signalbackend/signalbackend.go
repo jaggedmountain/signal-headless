@@ -160,7 +160,7 @@ func (b *Backend) Run(ctx context.Context, h backend.Handler) error {
 					// record, whose read-receipt/typing settings signalmeow
 					// honours when sending.
 					synced = true
-					go b.cli.SyncStorage(ctx)
+					go b.cli.StorageSync(ctx)
 				}
 				if !history {
 					history = true
