@@ -8,6 +8,7 @@ LIBSIGNAL_REPO := https://github.com/signalapp/libsignal.git
 LIBSIGNAL_REV  := 904c8dc8216073b078a5f2f5090e3da8382e6a92
 LIBSIGNAL_DIR  := third_party/libsignal
 LIBSIGNAL_LIB  := $(LIBSIGNAL_DIR)/target/release/libsignal_ffi.a
+LIBSIGNAL_STAMP := third_party/.libsignal-rev-$(LIBSIGNAL_REV)
 
 BIN     := bin/signal-headless
 VERSION ?= $(shell git describe --tags --always --dirty 2>/dev/null || echo dev)
@@ -56,13 +57,27 @@ $(BIN): $(LIBSIGNAL_LIB) $(STDCXX_STUB) $(GO_SRC)
 
 libsignal: $(LIBSIGNAL_LIB)
 
-$(LIBSIGNAL_LIB):
+# The stamp names the wanted revision, so changing LIBSIGNAL_REV rebuilds an
+# existing checkout (fetching the new commit if needed). A checkout already at
+# the revision, as restored from CI's cache, is only re-stamped.
+$(LIBSIGNAL_STAMP):
+	@mkdir -p $(@D)
+	@rm -f $(@D)/.libsignal-rev-*
+	@touch $@
+
+$(LIBSIGNAL_LIB): $(LIBSIGNAL_STAMP)
 	@if [ ! -d $(LIBSIGNAL_DIR)/.git ]; then \
 		git clone --filter=blob:none $(LIBSIGNAL_REPO) $(LIBSIGNAL_DIR); \
 	fi
-	cd $(LIBSIGNAL_DIR) && git checkout -q $(LIBSIGNAL_REV)
-	cd $(LIBSIGNAL_DIR) && RUSTFLAGS="-Ctarget-feature=-crt-static" RUSTC_WRAPPER="" \
-		cargo build -p libsignal-ffi --profile=release
+	@if [ -f $@ ] && [ "$$(git -C $(LIBSIGNAL_DIR) rev-parse HEAD)" = "$(LIBSIGNAL_REV)" ]; then \
+		touch $@; \
+	else \
+		cd $(LIBSIGNAL_DIR) && \
+		{ git checkout -q $(LIBSIGNAL_REV) 2>/dev/null || { git fetch -q origin && git checkout -q $(LIBSIGNAL_REV); }; } && \
+		RUSTFLAGS="-Ctarget-feature=-crt-static" RUSTC_WRAPPER="" \
+			cargo build -p libsignal-ffi --profile=release && \
+		touch $(abspath $@); \
+	fi
 
 $(STDCXX_STUB): $(LIBSIGNAL_LIB)
 	printf '' | cc -x c -c -o $(@D)/stdcxx-stub.o -
