@@ -1,0 +1,39 @@
+# Maintainer: Jeff Mattson (https://github.com/jaggedmountain)
+#
+# Draft for omacom/omarchy-pkgs (pkgbuilds/signal-headless-bin/) and the AUR:
+# the release binaries as published. Before submitting, set pkgver to a
+# published release and run updpkgsums (omarchy-pkgs rejects SKIP).
+
+pkgname=signal-headless-bin
+_name=signal-headless
+pkgver=0.3.1
+pkgrel=1
+pkgdesc="Signal in the terminal: a linked device that keeps receiving, with a terminal UI and a scriptable socket API"
+arch=('x86_64' 'aarch64')
+url="https://github.com/jaggedmountain/signal-headless"
+license=('AGPL-3.0-or-later')
+depends=('glibc' 'libgcc' 'libstdc++' 'hicolor-icon-theme')
+provides=("$_name")
+conflicts=("$_name")
+# The published Go binary, already stripped.
+options=('!strip' '!debug')
+source_x86_64=("$_name-$pkgver-x86_64.tar.gz::$url/releases/download/v$pkgver/$_name-linux-x64.tar.gz")
+source_aarch64=("$_name-$pkgver-aarch64.tar.gz::$url/releases/download/v$pkgver/$_name-linux-arm64.tar.gz")
+sha256sums_x86_64=('SKIP')
+sha256sums_aarch64=('SKIP')
+
+package() {
+  cd "$_name"
+  install -Dm755 "$_name" "$pkgdir/usr/bin/$_name"
+  # The user service, running this package's binary (the tarball's unit runs
+  # ~/.local/bin's, where install.sh puts it). Clients start the service on
+  # demand; systemctl --user enable --now signal-headless keeps it running.
+  install -dm755 "$pkgdir/usr/lib/systemd/user"
+  sed "s|%h/.local/bin/$_name|/usr/bin/$_name|" "$_name.service" >"$pkgdir/usr/lib/systemd/user/$_name.service"
+  chmod 644 "$pkgdir/usr/lib/systemd/user/$_name.service"
+  install -Dm644 "$_name.desktop" "$pkgdir/usr/share/applications/$_name.desktop"
+  install -Dm644 "$_name.png" "$pkgdir/usr/share/icons/hicolor/256x256/apps/$_name.png"
+  install -Dm644 "$_name.svg" "$pkgdir/usr/share/icons/hicolor/scalable/apps/$_name.svg"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/$pkgname/README.md"
+}
