@@ -14,7 +14,8 @@ VERSION=$(git describe --tags --always --dirty 2>/dev/null || echo dev)
 IMAGE=signal-headless-dist:go${GO_VERSION}-rust${RUST_VERSION}
 
 [ -d third_party/libsignal/.git ] || make libsignal
-git -C third_party/libsignal checkout -q "$LIBSIGNAL_REV"
+git -C third_party/libsignal checkout -q "$LIBSIGNAL_REV" 2>/dev/null ||
+  { git -C third_party/libsignal fetch -q origin && git -C third_party/libsignal checkout -q "$LIBSIGNAL_REV"; }
 
 docker build -q -t "$IMAGE" --build-arg GO_VERSION="$GO_VERSION" --build-arg RUST_VERSION="$RUST_VERSION" -f build/dist.Dockerfile build >/dev/null
 
