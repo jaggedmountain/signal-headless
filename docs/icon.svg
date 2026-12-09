@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+    <g
+       transform="translate(128,128)"
+       id="g1"
+       style="display:inline">
+      <circle
+         r="105"
+         fill="#ecf0f1"
+         id="circle1"
+         cx="0"
+         cy="0" />
+    </g>
+    <g
+       id="layer1"
+       style="display:inline">
+      <circle
+         fill="#ecf0f1"
+         id="circle7"
+         cx="128"
+         cy="128"
+         style="display:inline;fill:#e67e22;fill-opacity:1"
+         r="64" />
+    </g>
+    <g
+       transform="translate(128,128)"
+       id="g3"
+       style="display:inline">
+      <path
+         d="M -104.99999,0 A 105.00001,105.05615 0 0 0 105,0 Z"
+         fill="#2c3e50"
+         id="path2"
+         style="stroke-width:1.00027" />
+    </g>
+    <g
+       transform="translate(128,128)"
+       id="g4"
+       style="display:inline">
+      <polygon
+         points="34,-42 62,-6 84,-24 105,0 -105,0 -72,-28 -48,-8 -22,-48 4,-16 "
+         fill="#2c3e50"
+         id="polygon3"
+         transform="translate(0,-1.4561879)" />
+    </g>
+    <g
+       transform="translate(128,128)"
+       id="g5"
+       style="display:inline">
+      <line
+         x1="-105"
+         y1="0"
+         x2="105"
+         y2="0"
+         stroke="#ecf0f1"
+         stroke-width="3.01439"
+         id="line4" />
+    </g>
+    <g
+       id="g6"
+       style="display:inline">
+      <circle
+         cx="128"
+         cy="128"
+         r="112"
+         fill="none"
+         stroke="#40566e"
+         stroke-width="14"
+         id="circle5" />
+      <ellipse
+         cx="128"
+         cy="128"
+         fill="none"
+         stroke="#2c3e50"
+         stroke-width="14"
+         id="circle8"
+         style="display:inline;stroke:#2c3e50;stroke-width:2;stroke-dasharray:none;stroke-opacity:1"
+         rx="106.549"
+         ry="106.54867" />
+    </g>
+    <g
+       id="g7"
+       style="display:inline">
+      <path
+         d="M 128,54 A 74,74 0 1 1 91.0000,192.0859 L 58.0000,198.0000 L 63.9141,165.0000 A 74,74 0 0 1 128,54 Z"
+         fill="none"
+         id="path9"
+         style="fill:none;stroke:#e67e22;stroke-width:6;stroke-linecap:butt;stroke-linejoin:miter;stroke-dasharray:24.14,6.00,24.14,6.00,24.14,6.00,24.14,6.00,24.14,6.00,24.14,6.00,24.14,6.00,24.14,6.00,24.14,6.00,61.05,6.00,25.00,6.00,25.00,6.00,25.00,6.00,25.00,6.00,25.00,6.00;stroke-dashoffset:-3;stroke-opacity:1" />
+    </g>
+</svg>
