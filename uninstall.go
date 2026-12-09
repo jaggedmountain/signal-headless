@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"strings"
 
 	"signal-headless/internal/paths"
 )
@@ -37,6 +38,12 @@ func runUpdate(p paths.Paths) error {
 	if err != nil {
 		return err
 	}
+	if script == "" && packageManaged(exe) {
+		fmt.Printf("%s came from the system's package manager; update it with that\n"+
+			"(Omarchy: omarchy update; Arch: pacman -Syu). Then run signal-headless --stop,\n"+
+			"and the service starts again on the new version.\n", exe)
+		return nil
+	}
 	if script == "" {
 		fmt.Printf("No updater for %s (it wasn't installed by install.sh or install.ps1).\n"+
 			"Update it the way it was installed (e.g. rebuild from source), or switch to the installer:\n"+
@@ -54,6 +61,15 @@ func runUninstall(p paths.Paths, retain bool) error {
 	if err != nil {
 		return err
 	}
+	if script == "" && packageManaged(exe) {
+		fmt.Printf("%s came from the system's package manager; remove it with that\n"+
+			"(Arch, Omarchy: pacman -R signal-headless-bin). That keeps the link and the data. To\n"+
+			"remove those first:\n"+
+			"  signal-headless --unlink   removes this computer from the Signal account\n"+
+			"  signal-headless --stop\n"+
+			"then delete %s: the message history and keys, unencrypted.\n", exe, p.DataDir)
+		return nil
+	}
 	if script == "" {
 		fmt.Printf("No uninstaller for %s (it wasn't installed by install.sh or install.ps1).\n"+
 			"To remove it by hand:\n"+
@@ -63,4 +79,11 @@ func runUninstall(p paths.Paths, retain bool) error {
 		return nil
 	}
 	return runUninstallScript(script, retain)
+}
+
+// packageManaged: a binary under /usr, but not /usr/local, was installed by
+// the system's package manager, which also updates and removes it.
+// install.sh never puts one there without its update.sh beside it.
+func packageManaged(exe string) bool {
+	return strings.HasPrefix(exe, "/usr/") && !strings.HasPrefix(exe, "/usr/local/")
 }
