@@ -341,6 +341,10 @@ func (d *Daemon) onMessage(ctx context.Context, m model.Message) error {
 		d.compatPending[m.ID] = true
 		d.mu.Unlock()
 		d.wakeAttachments()
+		// The worker, mid-pass, may have fetched them before the mark.
+		if cur, err := d.hist.Message(ctx, m.ID); err == nil {
+			d.releaseCompat(ctx, cur)
+		}
 	} else {
 		d.broadcastCompat(d.compatEnvelope(ctx, full))
 	}
@@ -526,16 +530,24 @@ func (d *Daemon) attachmentWorker(ctx context.Context) {
 				continue
 			}
 			d.broadcast(rpc.EvMessageUpdate, d.decorate(ctx, m))
-			if !hasPending(m) {
-				d.mu.Lock()
-				want := d.compatPending[id]
-				delete(d.compatPending, id)
-				d.mu.Unlock()
-				if want {
-					d.broadcastCompat(d.compatEnvelope(ctx, m))
-				}
-			}
+			d.releaseCompat(ctx, m)
 		}
+	}
+}
+
+// releaseCompat announces a message held for its attachments to compat
+// clients, once none is pending. The message handler and the attachment
+// worker both call it; whichever takes the mark announces, so exactly once.
+func (d *Daemon) releaseCompat(ctx context.Context, m *model.Message) {
+	if hasPending(m) {
+		return
+	}
+	d.mu.Lock()
+	want := d.compatPending[m.ID]
+	delete(d.compatPending, m.ID)
+	d.mu.Unlock()
+	if want {
+		d.broadcastCompat(d.compatEnvelope(ctx, m))
 	}
 }
 
