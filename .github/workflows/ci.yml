@@ -15,8 +15,8 @@ jobs:
   test:
     runs-on: ubuntu-22.04
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-go@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
         with:
           go-version-file: go.mod
       - name: Build dependencies
@@ -31,7 +31,7 @@ jobs:
         id: libsignal
         run: echo "rev=$(awk '$1 == "LIBSIGNAL_REV" { print $3 }' Makefile)" >>"$GITHUB_OUTPUT"
       - name: Cache libsignal
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: |
             third_party/libsignal
@@ -48,8 +48,8 @@ jobs:
   macos:
     runs-on: macos-15
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-go@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
         with:
           go-version-file: go.mod
       - run: brew install protobuf
@@ -61,7 +61,7 @@ jobs:
         id: libsignal
         run: echo "rev=$(awk '$1 == "LIBSIGNAL_REV" { print $3 }' Makefile)" >>"$GITHUB_OUTPUT"
       - name: Cache libsignal
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: |
             third_party/libsignal
@@ -93,8 +93,8 @@ jobs:
       CC: gcc
       CXX: g++
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-go@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
         with:
           go-version-file: go.mod
       - uses: msys2/setup-msys2@v2
@@ -116,7 +116,7 @@ jobs:
         id: libsignal
         run: echo "rev=$(awk '$1 == "LIBSIGNAL_REV" { print $3 }' Makefile)" >>"$GITHUB_OUTPUT"
       - name: Cache libsignal
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: |
             third_party/libsignal

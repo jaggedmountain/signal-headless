@@ -32,10 +32,10 @@ jobs:
       run:
         shell: ${{ matrix.shell || 'bash' }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
-      - uses: actions/setup-go@v5
+      - uses: actions/setup-go@v7
         with:
           go-version-file: go.mod
       - name: Build dependencies (Linux)
@@ -79,7 +79,7 @@ jobs:
         id: libsignal
         run: echo "rev=$(awk '$1 == "LIBSIGNAL_REV" { print $3 }' Makefile)" >>"$GITHUB_OUTPUT"
       - name: Cache libsignal
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: |
             third_party/libsignal
@@ -122,7 +122,7 @@ jobs:
         run: ./build/smoke.ps1 bin/signal-headless.exe
       - name: Package
         run: build/package.sh bin/signal-headless${{ runner.os == 'Windows' && '.exe' || '' }} ${{ matrix.platform }} dist/${{ matrix.platform }}
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: ${{ matrix.platform }}
           path: dist/${{ matrix.platform }}/signal-headless-${{ matrix.platform }}.tar.gz
@@ -132,8 +132,8 @@ jobs:
     needs: build
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
         with:
           path: dist/release
           merge-multiple: true
