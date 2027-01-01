@@ -1,8 +1,8 @@
 # Maintainer: Jeff Mattson (https://github.com/jaggedmountain)
 #
-# Draft for omacom/omarchy-pkgs (pkgbuilds/signal-headless-bin/) and the AUR:
-# the release binaries as published. Before submitting, set pkgver to a
-# published release and run updpkgsums (omarchy-pkgs rejects SKIP).
+# The release binaries as published, for the AUR and omacom/omarchy-pkgs.
+# Per release: set pkgver, reset pkgrel=1, updpkgsums, and (AUR) regenerate
+# .SRCINFO with makepkg --printsrcinfo.
 
 pkgname=signal-headless-bin
 _name=signal-headless
@@ -19,8 +19,8 @@ conflicts=("$_name")
 options=('!strip' '!debug')
 source_x86_64=("$_name-$pkgver-x86_64.tar.gz::$url/releases/download/v$pkgver/$_name-linux-x64.tar.gz")
 source_aarch64=("$_name-$pkgver-aarch64.tar.gz::$url/releases/download/v$pkgver/$_name-linux-arm64.tar.gz")
-sha256sums_x86_64=('SKIP')
-sha256sums_aarch64=('SKIP')
+sha256sums_x86_64=('37bf7b3fb867afc00a763c095f4ffaf2116f2202070777150656dd0ce818cfcf')
+sha256sums_aarch64=('7fdb9fe15210820859dea7d5fae8d7f00165ecf45ce699396a16488c5954d7ab')
 
 package() {
   cd "$_name"
